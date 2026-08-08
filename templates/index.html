@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>jd-forge — local-first job description generator</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">📝</span>
+      <span class="name">jd-forge</span>
+      <span class="tagline">local-first job description generator</span>
+    </div>
+    <div class="meta">
+      <a href="https://github.com/jackson9413/jd-forge" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ Left: inputs ============ -->
+    <section class="panel inputs">
+      <h2>1. The role</h2>
+      <div class="row">
+        <label>Role title
+          <input id="role_title" type="text" placeholder="e.g. Senior Software Engineer" value="Senior Software Engineer" />
+        </label>
+        <label>Level
+          <select id="level">
+            <option>intern</option>
+            <option>junior</option>
+            <option>entry</option>
+            <option selected>mid</option>
+            <option>senior</option>
+            <option>staff</option>
+            <option>principal</option>
+            <option>lead</option>
+            <option>manager</option>
+            <option>director</option>
+            <option>vp</option>
+          </select>
+        </label>
+        <label>Region
+          <select id="region">
+            <option value="us-sf">US — SF Bay Area</option>
+            <option value="us-ny">US — New York</option>
+            <option value="us-sea">US — Seattle</option>
+            <option value="us-bos">US — Boston</option>
+            <option value="us-la">US — Los Angeles</option>
+            <option value="us-chi">US — Chicago</option>
+            <option value="us-remote" selected>US — Remote (anywhere)</option>
+            <option value="us-other">US — Other</option>
+            <option value="canada-toronto">Canada — Toronto</option>
+            <option value="canada-vancouver">Canada — Vancouver</option>
+            <option value="uk-london">UK — London</option>
+            <option value="eu-germany">EU — Germany</option>
+            <option value="eu-france">EU — France</option>
+            <option value="eu-netherlands">EU — Netherlands</option>
+            <option value="apac-singapore">APAC — Singapore</option>
+            <option value="apac-tokyo">APAC — Tokyo</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Company (optional)
+          <input id="company" type="text" placeholder="Acme Corp" value="Lattice Labs" />
+        </label>
+        <label>Team (optional)
+          <input id="team" type="text" placeholder="Platform / Growth / etc." value="Platform" />
+        </label>
+        <label>Industry (optional)
+          <input id="industry" type="text" placeholder="developer tools" value="developer tools" />
+        </label>
+      </div>
+
+      <h2>2. Responsibilities</h2>
+      <p class="hint">One per line. Aim for 5–7 day-in-the-life bullets.</p>
+      <textarea id="responsibilities" rows="6" placeholder="Own the ingestion pipeline end-to-end
+Cut p95 latency on the API gateway
+Partner with PM to scope Q4 roadmap
+Mentor 1–2 junior engineers"></textarea>
+
+      <h2>3. Must-haves</h2>
+      <p class="hint">One per line. Each should be testable in a 30-min screen.</p>
+      <textarea id="must_haves" rows="5" placeholder="4+ years building production backends
+Strong Python / SQL
+Experience with Spark or Flink
+Excellent written communication"></textarea>
+
+      <h2>4. Nice-to-haves</h2>
+      <p class="hint">2–4 bullets that widen the funnel.</p>
+      <textarea id="nice_to_haves" rows="4" placeholder="Familiarity with dbt
+Prior open-source contributions
+Experience with vector databases"></textarea>
+
+      <h2>5. Culture + perks</h2>
+      <label>Culture cues
+        <input id="culture_cues" type="text" placeholder="Async-first, weekly demo, design-partner-driven" value="Async-first, weekly demo Fridays, ship weekly to design partners" />
+      </label>
+      <label>Benefits (one per line)
+        <textarea id="benefits" rows="4" placeholder="Equity
+Unlimited PTO (with 3-week minimum)
+$2K learning budget
+Top-tier health, dental, vision
+Home-office stipend"></textarea>
+      </label>
+      <div class="row">
+        <label>Salary band (optional but recommended)
+          <input id="salary_band" type="text" placeholder="$140K–$180K + equity" />
+        </label>
+        <label>Remote policy
+          <input id="remote_policy" type="text" placeholder="Remote (US, ET–PT overlap)" value="Remote (US, ET–PT overlap)" />
+        </label>
+      </div>
+
+      <h2>6. Tone</h2>
+      <div class="row">
+        <label>Tone
+          <select id="tone">
+            <option value="startup-casual" selected>Startup casual</option>
+            <option value="corporate-polished">Corporate polished</option>
+            <option value="technical-pragmatic">Technical pragmatic</option>
+          </select>
+        </label>
+        <label class="check">
+          <input id="eoe_statement" type="checkbox" checked />
+          Include EEO statement
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="generate" class="primary">Generate JD</button>
+        <button id="scan_only" class="secondary">Scan inputs only</button>
+      </div>
+    </section>
+
+    <!-- ============ Right: output ============ -->
+    <section class="panel output">
+      <div class="score-card" id="score_card">
+        <div class="score-headline">
+          <div class="score-num" id="score_num">—</div>
+          <div class="score-label">overall</div>
+        </div>
+        <div class="subscores" id="subscores"></div>
+      </div>
+
+      <div class="salary-card" id="salary_card" hidden>
+        <h3>💰 Salary band estimate</h3>
+        <div class="salary-range" id="salary_range">—</div>
+        <div class="salary-rationale" id="salary_rationale"></div>
+      </div>
+
+      <div class="jd-output">
+        <div class="jd-head">
+          <h2>Generated JD</h2>
+          <div class="jd-actions">
+            <button id="copy_jd">Copy</button>
+            <button id="download_md">Download .md</button>
+            <button id="download_json">Download .json</button>
+          </div>
+        </div>
+        <pre id="jd_text" class="jd-text">Your generated JD will appear here.</pre>
+      </div>
+
+      <div class="flags-grid">
+        <div class="flags-card">
+          <h3>⚠️ Missing essentials</h3>
+          <ul id="missing_list" class="flag-list"></ul>
+        </div>
+        <div class="flags-card">
+          <h3>🚩 Bias / clarity flags</h3>
+          <ul id="bias_list" class="flag-list"></ul>
+        </div>
+      </div>
+
+      <div class="history">
+        <h2>Recent JDs</h2>
+        <ul id="history_list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>jd-forge · local-first · no API keys · runs entirely in your browser + Flask + SQLite</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
